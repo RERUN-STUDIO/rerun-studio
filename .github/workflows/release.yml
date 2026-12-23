@@ -9,10 +9,11 @@ permissions:
 jobs:
   build:
     strategy:
+      fail-fast: false
       matrix:
         include:
           - { os: windows-latest, script: win, file: dist/RERUN-STUDIO-Setup.exe }
-          - { os: macos-26-intel, script: mac, file: dist/RERUN-STUDIO.dmg }
+          - { os: macos-15, script: mac, file: dist/RERUN-STUDIO.dmg }
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
@@ -38,12 +39,10 @@ jobs:
           pgrep -x "RERUN STUDIO"
       - uses: actions/upload-artifact@v7
         with: { name: '${{ matrix.script }}', path: '${{ matrix.file }}', if-no-files-found: error }
-  release:
-    if: startsWith(github.ref, 'refs/tags/')
-    needs: build
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/download-artifact@v8
-        with: { merge-multiple: true }
-      - run: gh release create "$GITHUB_REF_NAME" RERUN-STUDIO-Setup.exe RERUN-STUDIO.dmg --repo "$GITHUB_REPOSITORY" --title "RERUN STUDIO $GITHUB_REF_NAME"
+      # shortcut: each file goes up when it is ready, so a new version has no Mac file until that job is done; wait for both if that hurts
+      - if: startsWith(github.ref, 'refs/tags/')
+        shell: bash
+        run: |
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "RERUN STUDIO $GITHUB_REF_NAME" --notes "" || true # the other job may have made it
+          gh release upload "$GITHUB_REF_NAME" "${{ matrix.file }}" --clobber
         env: { GH_TOKEN: '${{ github.token }}' }

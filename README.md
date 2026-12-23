@@ -9,7 +9,7 @@ En Electron-skal, der åbner https://rerun-studio.vercel.app i sit eget vindue. 
 ## Udgiv
 
 1. Læg mappens indhold i et **offentligt** GitHub-repo. Der er ingen nøgler i den. Fra et privat repo kan besøgende ikke hente filerne.
-2. Lav et tag, fx `v0.1.0`, og push det. GitHub bygger begge filer og lægger dem på en release.
+2. Lav et tag, fx `v0.1.0`, og push det. GitHub bygger filerne og lægger hver fil på en release, når den er klar. Stopper Mac-jobbet i køen, så åbn kørslen under **Actions** og vælg **Re-run failed jobs**.
 3. Links til hjemmesiden, som altid peger på nyeste udgave:
    - Windows: `https://github.com/RERUN-STUDIO/rerun-studio/releases/latest/download/RERUN-STUDIO-Setup.exe`
    - Mac: `https://github.com/RERUN-STUDIO/rerun-studio/releases/latest/download/RERUN-STUDIO.dmg`
