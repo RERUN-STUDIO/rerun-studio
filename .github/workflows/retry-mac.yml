@@ -1,0 +1,19 @@
+# Temporary: GitHub is short of Mac machines and drops the job from the queue. Starts it again until the Mac file is out; delete this file then.
+name: retry-mac
+on:
+  schedule: [{ cron: '7,37 * * * *' }]
+  push: { branches: [main], paths: [.github/workflows/retry-mac.yml] }
+permissions:
+  actions: write
+jobs:
+  retry:
+    runs-on: ubuntu-latest
+    steps:
+      - env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }
+        run: |
+          run=$(gh run list -w release.yml -L 1 --json databaseId,status --jq '.[] | select(.status == "completed") | .databaseId')
+          [ -n "$run" ] || { echo "still queued or building"; exit 0; }
+          # cancelled = never got a machine; a job that really failed is left alone
+          job=$(gh api "repos/$GH_REPO/actions/runs/$run/jobs" --jq '.jobs[] | select(.conclusion == "cancelled") | .id')
+          [ -n "$job" ] || { echo "nothing to start again"; exit 0; }
+          gh api -X POST "repos/$GH_REPO/actions/jobs/$job/rerun" && echo "started job $job again"
