@@ -4,7 +4,7 @@ if (location.origin === 'https://rerun-studio.vercel.app') {
   addEventListener('DOMContentLoaded', () => ipcRenderer.send('lang', document.documentElement.lang));
   contextBridge.executeInMainWorld({
     func: ask => {
-      // the page turns login on when it runs as an installed app; Electron reports itself as a browser tab
+      // keep this: the page only opens as an installed app and shows an install window otherwise; Electron reports itself as a browser tab
       const mm = window.matchMedia.bind(window);
       window.matchMedia = q => mm(q.replace('(display-mode: standalone)', '(min-width: 0px)'));
       window.prompt = (text = '', value = '') => ask(String(text), String(value));

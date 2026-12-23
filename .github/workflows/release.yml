@@ -1,4 +1,4 @@
-# Builds both installers and puts them on a GitHub release. Start: push a tag such as v0.1.0, or press "Run workflow" to only build.
+# Builds both installers and publishes them together on a GitHub release. Start: push a tag such as v0.2.0, or press "Run workflow" to only build.
 name: release
 on:
   push:
@@ -6,14 +6,18 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  actions: write
 jobs:
   build:
     strategy:
       fail-fast: false
       matrix:
+        # GitHub is short of Mac machines and drops jobs from the queue, so several kinds wait and one of them is enough
         include:
           - { os: windows-latest, script: win, file: dist/RERUN-STUDIO-Setup.exe }
-          - { os: macos-15, script: mac, file: dist/RERUN-STUDIO.dmg }
+          - { os: macos-26-intel, script: mac, file: dist/RERUN-STUDIO.dmg }
+          - { os: macos-15-intel, script: mac, file: dist/RERUN-STUDIO.dmg }
+          - { os: macos-26, script: mac, file: dist/RERUN-STUDIO.dmg }
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
@@ -38,11 +42,22 @@ jobs:
           sleep 20
           pgrep -x "RERUN STUDIO"
       - uses: actions/upload-artifact@v7
-        with: { name: '${{ matrix.script }}', path: '${{ matrix.file }}', if-no-files-found: error }
-      # shortcut: each file goes up when it is ready, so a new version has no Mac file until that job is done; wait for both if that hurts
-      - if: startsWith(github.ref, 'refs/tags/')
-        shell: bash
-        run: |
-          gh release create "$GITHUB_REF_NAME" --verify-tag --title "RERUN STUDIO $GITHUB_REF_NAME" --notes "" || true # the other job may have made it
-          gh release upload "$GITHUB_REF_NAME" "${{ matrix.file }}" --clobber
-        env: { GH_TOKEN: '${{ github.token }}' }
+        with: { name: '${{ matrix.os }}', path: '${{ matrix.file }}', if-no-files-found: error }
+  publish:
+    needs: build
+    if: ${{ !cancelled() && startsWith(github.ref, 'refs/tags/') }}
+    runs-on: ubuntu-latest
+    env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }
+    steps:
+      - run: |
+          # cancelled = never got a machine; a build that really failed stops the release
+          failed=$(gh api "repos/$GH_REPO/actions/runs/$GITHUB_RUN_ID/jobs" --jq '.jobs[] | select(.conclusion == "failure") | .name')
+          [ -z "$failed" ] || { echo "failed: $failed"; exit 1; }
+      - uses: actions/download-artifact@v8
+        with: { path: files }
+      - run: |
+          exe=$(find files -name RERUN-STUDIO-Setup.exe | head -1)
+          dmg=$(find files -name RERUN-STUDIO.dmg | head -1)
+          # shortcut: starts over until a machine is free, with no limit; press "Cancel workflow" to stop it
+          [ -n "$exe" ] && [ -n "$dmg" ] || { echo "no machine for one of the files, starting over"; gh workflow run release.yml --ref "$GITHUB_REF_NAME"; exit 0; }
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "RERUN STUDIO $GITHUB_REF_NAME" --notes "" "$exe" "$dmg"
