@@ -12,7 +12,7 @@ jobs:
       matrix:
         include:
           - { os: windows-latest, script: win, file: dist/RERUN-STUDIO-Setup.exe }
-          - { os: macos-latest, script: mac, file: dist/RERUN-STUDIO.dmg }
+          - { os: macos-26-intel, script: mac, file: dist/RERUN-STUDIO.dmg }
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
@@ -33,6 +33,9 @@ jobs:
           hdiutil attach dist/RERUN-STUDIO.dmg -mountpoint /tmp/dmg
           codesign --verify --deep --strict "/tmp/dmg/RERUN STUDIO.app"
           lipo -archs "/tmp/dmg/RERUN STUDIO.app/Contents/MacOS/RERUN STUDIO"
+          open "/tmp/dmg/RERUN STUDIO.app"
+          sleep 20
+          pgrep -x "RERUN STUDIO"
       - uses: actions/upload-artifact@v7
         with: { name: '${{ matrix.script }}', path: '${{ matrix.file }}', if-no-files-found: error }
   release:
