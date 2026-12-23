@@ -6,6 +6,7 @@ on:
 concurrency: retry-mac
 permissions:
   actions: write
+  contents: read
 jobs:
   retry:
     runs-on: ubuntu-latest
@@ -14,12 +15,13 @@ jobs:
       - env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }
         run: |
           while true; do
-            read -r run status < <(gh run list -w release.yml -L 1 --json databaseId,status --jq '.[] | "\(.databaseId) \(.status)"')
+            if gh release view v0.1.0 --json assets --jq '.assets[].name' | grep -qx RERUN-STUDIO.dmg; then echo "the Mac file is out"; exit 0; fi
+            read -r run status < <(gh run list -w mac-now.yml -L 1 --json databaseId,status --jq '.[] | "\(.databaseId) \(.status)"')
             if [ "$status" = completed ]; then
-              # cancelled = never got a machine; a job that really failed is left alone
-              job=$(gh api "repos/$GH_REPO/actions/runs/$run/jobs" --jq '.jobs[] | select(.conclusion == "cancelled") | .id')
-              [ -n "$job" ] || { echo "nothing to start again"; exit 0; }
-              gh api -X POST "repos/$GH_REPO/actions/jobs/$job/rerun" && echo "$(date) started job $job again"
+              # cancelled = never got a machine; a job that really failed needs a person
+              failed=$(gh api "repos/$GH_REPO/actions/runs/$run/jobs" --jq '.jobs[] | select(.conclusion == "failure") | .name')
+              [ -z "$failed" ] || { echo "really failed: $failed"; exit 1; }
+              gh workflow run mac-now.yml --ref main && echo "$(date) started again"
             fi
             sleep 300
           done
