@@ -1,19 +1,25 @@
 # Temporary: GitHub is short of Mac machines and drops the job from the queue. Starts it again until the Mac file is out; delete this file then.
 name: retry-mac
 on:
-  schedule: [{ cron: '7,37 * * * *' }]
+  schedule: [{ cron: '7,37 * * * *' }] # often skipped by GitHub, so each run also keeps watching for hours
   push: { branches: [main], paths: [.github/workflows/retry-mac.yml] }
+concurrency: retry-mac
 permissions:
   actions: write
 jobs:
   retry:
     runs-on: ubuntu-latest
+    timeout-minutes: 350
     steps:
       - env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }
         run: |
-          run=$(gh run list -w release.yml -L 1 --json databaseId,status --jq '.[] | select(.status == "completed") | .databaseId')
-          [ -n "$run" ] || { echo "still queued or building"; exit 0; }
-          # cancelled = never got a machine; a job that really failed is left alone
-          job=$(gh api "repos/$GH_REPO/actions/runs/$run/jobs" --jq '.jobs[] | select(.conclusion == "cancelled") | .id')
-          [ -n "$job" ] || { echo "nothing to start again"; exit 0; }
-          gh api -X POST "repos/$GH_REPO/actions/jobs/$job/rerun" && echo "started job $job again"
+          while true; do
+            read -r run status < <(gh run list -w release.yml -L 1 --json databaseId,status --jq '.[] | "\(.databaseId) \(.status)"')
+            if [ "$status" = completed ]; then
+              # cancelled = never got a machine; a job that really failed is left alone
+              job=$(gh api "repos/$GH_REPO/actions/runs/$run/jobs" --jq '.jobs[] | select(.conclusion == "cancelled") | .id')
+              [ -n "$job" ] || { echo "nothing to start again"; exit 0; }
+              gh api -X POST "repos/$GH_REPO/actions/jobs/$job/rerun" && echo "$(date) started job $job again"
+            fi
+            sleep 300
+          done
