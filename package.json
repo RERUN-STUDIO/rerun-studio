@@ -3,7 +3,7 @@
   "productName": "RERUN STUDIO",
   "version": "0.1.0",
   "private": true,
-  "description": "Mix dine tracks med professionelle overgange",
+  "description": "Mix your tracks with professional transitions",
   "author": "RERUN STUDIO",
   "main": "main.js",
   "scripts": {
@@ -28,7 +28,7 @@
       "category": "public.app-category.music",
       "identity": "-",
       "hardenedRuntime": false,
-      "extendInfo": { "NSMicrophoneUsageDescription": "Bruges kun til at vise navnene på dine lydudgange." }
+      "extendInfo": { "NSMicrophoneUsageDescription": "Only used to show the names of your audio outputs." }
     }
   }
 }
