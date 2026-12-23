@@ -1,0 +1,34 @@
+{
+  "name": "rerun-studio",
+  "productName": "RERUN STUDIO",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Mix dine tracks med professionelle overgange",
+  "author": "RERUN STUDIO",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "win": "electron-builder --win --publish never",
+    "mac": "electron-builder --mac --publish never"
+  },
+  "dependencies": {
+    "lamejs": "1.2.1"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "app.vercel.rerun-studio",
+    "files": ["main.js", "preload.js", "prompt.html"],
+    "win": { "target": "nsis", "artifactName": "RERUN-STUDIO-Setup.${ext}" },
+    "mac": {
+      "target": { "target": "dmg", "arch": "universal" },
+      "artifactName": "RERUN-STUDIO.${ext}",
+      "category": "public.app-category.music",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "extendInfo": { "NSMicrophoneUsageDescription": "Bruges kun til at vise navnene på dine lydudgange." }
+    }
+  }
+}

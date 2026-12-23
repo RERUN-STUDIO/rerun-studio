@@ -1,0 +1,46 @@
+# Builds both installers and puts them on a GitHub release. Start: push a tag such as v0.1.0, or press "Run workflow" to only build.
+name: release
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - { os: windows-latest, script: win, file: dist/RERUN-STUDIO-Setup.exe }
+          - { os: macos-latest, script: mac, file: dist/RERUN-STUDIO.dmg }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 26 }
+      - run: npm ci
+      - run: npm run ${{ matrix.script }}
+      # install it silently and see that the window opens
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Start-Process dist/RERUN-STUDIO-Setup.exe /S -Wait
+          Start-Process "$env:LOCALAPPDATA/Programs/rerun-studio/RERUN STUDIO.exe"
+          Start-Sleep 20
+          if (-not (Get-Process "RERUN STUDIO" | Where-Object MainWindowTitle -eq "RERUN STUDIO")) { throw "The window did not open" }
+      - if: runner.os == 'macOS'
+        run: |
+          hdiutil attach dist/RERUN-STUDIO.dmg -mountpoint /tmp/dmg
+          codesign --verify --deep --strict "/tmp/dmg/RERUN STUDIO.app"
+          lipo -archs "/tmp/dmg/RERUN STUDIO.app/Contents/MacOS/RERUN STUDIO"
+      - uses: actions/upload-artifact@v7
+        with: { name: '${{ matrix.script }}', path: '${{ matrix.file }}', if-no-files-found: error }
+  release:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v8
+        with: { merge-multiple: true }
+      - run: gh release create "$GITHUB_REF_NAME" RERUN-STUDIO-Setup.exe RERUN-STUDIO.dmg --repo "$GITHUB_REPOSITORY" --title "RERUN STUDIO $GITHUB_REF_NAME"
+        env: { GH_TOKEN: '${{ github.token }}' }
