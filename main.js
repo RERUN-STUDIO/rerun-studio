@@ -80,7 +80,9 @@ function start() {
 ipcMain.on('prompt', (e, text, value) => {
   if (!isHome(e.senderFrame?.url)) { e.returnValue = null; return; }
   let answer = null;
-  const p = new BrowserWindow({ parent: win, modal: true, width: 440, height: 190, useContentSize: true, resizable: false, minimizable: false, maximizable: false,
+  // without x and y the box opens on the main screen, also when the app is on another one
+  const b = win.getBounds(), x = Math.round(b.x + (b.width - 440) / 2), y = Math.round(b.y + (b.height - 190) / 2);
+  const p = new BrowserWindow({ parent: win, modal: true, x, y, width: 440, height: 190, useContentSize: true, resizable: false, minimizable: false, maximizable: false,
     title: 'RERUN STUDIO', backgroundColor: '#111111', webPreferences: { preload: path.join(__dirname, 'preload.js') } });
   p.setMenu(null);
   p.webContents.ipc.on('answer', (_, v) => { answer = v; p.close(); });
