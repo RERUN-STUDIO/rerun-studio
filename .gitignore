@@ -1,4 +1,4 @@
 node_modules
 dist
 build/terms_*.rtf
-build/pkg/*.lproj
+build/pkg/*.lproj/terms.html

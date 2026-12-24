@@ -6,6 +6,7 @@
     <background file="logo.png" alignment="bottomleft" scaling="tofit"/>
     <background-darkAqua file="logo.png" alignment="bottomleft" scaling="tofit"/>
     <license file="terms.html"/>
+    <!-- DESKTOP and OPEN are looked up in Localizable.strings; Apple's installer only reads the English part of a localization block here -->
     <choices-outline>
         <line choice="app"/>
         <line choice="desktop"/>
@@ -17,11 +18,4 @@
     <pkg-ref id="app.vercel.rerun-studio">app.pkg</pkg-ref>
     <pkg-ref id="app.vercel.rerun-studio.desktop">desktop.pkg</pkg-ref>
     <pkg-ref id="app.vercel.rerun-studio.open">open.pkg</pkg-ref>
-    <localization>
-        <strings language="en">"DESKTOP" = "Put a shortcut on the desktop"; "OPEN" = "Open RERUN STUDIO afterwards";</strings>
-        <strings language="da">"DESKTOP" = "Læg en genvej på skrivebordet"; "OPEN" = "Åbn RERUN STUDIO bagefter";</strings>
-        <strings language="de">"DESKTOP" = "Verknüpfung auf dem Schreibtisch"; "OPEN" = "RERUN STUDIO danach öffnen";</strings>
-        <strings language="fr">"DESKTOP" = "Créer un raccourci sur le bureau"; "OPEN" = "Ouvrir RERUN STUDIO ensuite";</strings>
-        <strings language="es">"DESKTOP" = "Crear un acceso directo en el escritorio"; "OPEN" = "Abrir RERUN STUDIO al terminar";</strings>
-    </localization>
 </installer-gui-script>
