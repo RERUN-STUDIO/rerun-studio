@@ -1,5 +1,8 @@
 const { contextBridge, ipcRenderer } = require('electron');
 if (location.origin === 'https://rerun-studio.vercel.app') {
+  // chosen in the setup, so the page does not ask again
+  const chosen = ipcRenderer.sendSync('setup-lang');
+  if (chosen) localStorage.setItem('lang', chosen);
   // the page loads again when its language is changed
   addEventListener('DOMContentLoaded', () => ipcRenderer.send('lang', document.documentElement.lang));
   contextBridge.executeInMainWorld({

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<installer-gui-script minSpecVersion="2">
+    <title>RERUN STUDIO</title>
+    <options customize="always" require-scripts="false" hostArchitectures="arm64,x86_64"/>
+    <domains enable_localSystem="true" enable_anywhere="true"/>
+    <background file="logo.png" alignment="bottomleft" scaling="tofit"/>
+    <background-darkAqua file="logo.png" alignment="bottomleft" scaling="tofit"/>
+    <license file="terms.html"/>
+    <choices-outline>
+        <line choice="app"/>
+        <line choice="desktop"/>
+        <line choice="open"/>
+    </choices-outline>
+    <choice id="app" title="RERUN STUDIO" start_enabled="false" start_selected="true"><pkg-ref id="app.vercel.rerun-studio"/></choice>
+    <choice id="desktop" title="DESKTOP"><pkg-ref id="app.vercel.rerun-studio.desktop"/></choice>
+    <choice id="open" title="OPEN"><pkg-ref id="app.vercel.rerun-studio.open"/></choice>
+    <pkg-ref id="app.vercel.rerun-studio">app.pkg</pkg-ref>
+    <pkg-ref id="app.vercel.rerun-studio.desktop">desktop.pkg</pkg-ref>
+    <pkg-ref id="app.vercel.rerun-studio.open">open.pkg</pkg-ref>
+    <localization>
+        <strings language="en">"DESKTOP" = "Put a shortcut on the desktop"; "OPEN" = "Open RERUN STUDIO afterwards";</strings>
+        <strings language="da">"DESKTOP" = "Læg en genvej på skrivebordet"; "OPEN" = "Åbn RERUN STUDIO bagefter";</strings>
+        <strings language="de">"DESKTOP" = "Verknüpfung auf dem Schreibtisch"; "OPEN" = "RERUN STUDIO danach öffnen";</strings>
+        <strings language="fr">"DESKTOP" = "Créer un raccourci sur le bureau"; "OPEN" = "Ouvrir RERUN STUDIO ensuite";</strings>
+        <strings language="es">"DESKTOP" = "Crear un acceso directo en el escritorio"; "OPEN" = "Abrir RERUN STUDIO al terminar";</strings>
+    </localization>
+</installer-gui-script>

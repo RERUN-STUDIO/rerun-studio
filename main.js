@@ -23,6 +23,9 @@ const TEXTS = {
 // the page's language, kept in a file so it is known without a connection; before the page has ever opened, the computer decides
 let lang;
 const langFile = () => path.join(app.getPath('userData'), 'lang');
+// the language chosen in the Windows setup (build/installer.nsh writes it): the page gets it once, before it draws anything
+const setupFile = () => path.join(app.getPath('userData'), 'setup-lang');
+ipcMain.on('setup-lang', e => { let l; try { l = fs.readFileSync(setupFile(), 'utf8'); } catch {} e.returnValue = Object.hasOwn(TEXTS, l) ? l : ''; });
 function firstLang() {
   let kept; try { kept = fs.readFileSync(langFile(), 'utf8'); } catch {}
   const system = (app.getPreferredSystemLanguages()[0] || '').slice(0, 2), country = { DK: 'da', DE: 'de', FR: 'fr', ES: 'es' }[app.getLocaleCountryCode()];
@@ -60,6 +63,7 @@ function start() {
   menu();
   ipcMain.on('lang', (e, l) => {
     if (!isHome(e.senderFrame?.url) || !Object.hasOwn(TEXTS, l)) return;
+    fs.rm(setupFile(), { force: true }, () => {});
     lang = l; menu(); win.setMenuBarVisibility(!isHome(wc.getURL()));
     fs.writeFile(langFile(), l, err => { if (err) console.warn('lang', err); });
   });

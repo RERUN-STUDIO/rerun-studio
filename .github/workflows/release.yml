@@ -15,9 +15,9 @@ jobs:
         # GitHub is short of Mac machines and drops jobs from the queue, so several kinds wait and one of them is enough
         include:
           - { os: windows-latest, script: win, file: dist/RERUN-STUDIO-Setup.exe }
-          - { os: macos-26-intel, script: mac, file: dist/RERUN-STUDIO.dmg }
-          - { os: macos-15-intel, script: mac, file: dist/RERUN-STUDIO.dmg }
-          - { os: macos-26, script: mac, file: dist/RERUN-STUDIO.dmg }
+          - { os: macos-26-intel, script: mac, file: dist/RERUN-STUDIO.pkg }
+          - { os: macos-15-intel, script: mac, file: dist/RERUN-STUDIO.pkg }
+          - { os: macos-26, script: mac, file: dist/RERUN-STUDIO.pkg }
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
@@ -25,20 +25,17 @@ jobs:
         with: { node-version: 26 }
       - run: npm ci
       - run: npm run ${{ matrix.script }}
-      # install it silently and see that the window opens
+      # install it as a person would and see that the app opens
       - if: runner.os == 'Windows'
         shell: pwsh
-        run: |
-          Start-Process dist/RERUN-STUDIO-Setup.exe /S -Wait
-          Start-Process "$env:LOCALAPPDATA/Programs/rerun-studio/RERUN STUDIO.exe"
-          Start-Sleep 20
-          if (-not (Get-Process "RERUN STUDIO" | Where-Object MainWindowTitle -eq "RERUN STUDIO")) { throw "The window did not open" }
+        run: ./build/check-setup.ps1 dist/RERUN-STUDIO-Setup.exe pictures
       - if: runner.os == 'macOS'
         run: |
-          hdiutil attach dist/RERUN-STUDIO.dmg -mountpoint /tmp/dmg
-          codesign --verify --deep --strict "/tmp/dmg/RERUN STUDIO.app"
-          lipo -archs "/tmp/dmg/RERUN STUDIO.app/Contents/MacOS/RERUN STUDIO"
-          open "/tmp/dmg/RERUN STUDIO.app"
+          app="/Applications/RERUN STUDIO.app"
+          sudo installer -pkg dist/RERUN-STUDIO.pkg -target /
+          codesign --verify --deep --strict "$app"
+          lipo -archs "$app/Contents/MacOS/RERUN STUDIO"
+          test -d ~/Desktop/"RERUN STUDIO"
           sleep 20
           pgrep -x "RERUN STUDIO"
       - uses: actions/upload-artifact@v7
@@ -57,7 +54,7 @@ jobs:
         with: { path: files }
       - run: |
           exe=$(find files -name RERUN-STUDIO-Setup.exe | head -1)
-          dmg=$(find files -name RERUN-STUDIO.dmg | head -1)
+          pkg=$(find files -name RERUN-STUDIO.pkg | head -1)
           # shortcut: starts over until a machine is free, with no limit; press "Cancel workflow" to stop it
-          [ -n "$exe" ] && [ -n "$dmg" ] || { echo "no machine for one of the files, starting over"; gh workflow run release.yml --ref "$GITHUB_REF_NAME"; exit 0; }
-          gh release create "$GITHUB_REF_NAME" --verify-tag --title "RERUN STUDIO $GITHUB_REF_NAME" --notes "" "$exe" "$dmg"
+          [ -n "$exe" ] && [ -n "$pkg" ] || { echo "no machine for one of the files, starting over"; gh workflow run release.yml --ref "$GITHUB_REF_NAME"; exit 0; }
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "RERUN STUDIO $GITHUB_REF_NAME" --notes "" "$exe" "$pkg"

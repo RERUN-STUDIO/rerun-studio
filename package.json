@@ -1,15 +1,15 @@
 {
   "name": "rerun-studio",
   "productName": "RERUN STUDIO",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "private": true,
   "description": "Mix your tracks with professional transitions",
   "author": "RERUN STUDIO",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
-    "win": "electron-builder --win --publish never",
-    "mac": "electron-builder --mac --publish never"
+    "win": "node build/terms.mjs && electron-builder --win --publish never",
+    "mac": "node build/terms.mjs && electron-builder --mac --publish never && bash build/mac.sh"
   },
   "dependencies": {
     "lamejs": "1.2.1"
@@ -22,9 +22,15 @@
     "appId": "app.vercel.rerun-studio",
     "files": ["main.js", "preload.js", "prompt.html"],
     "win": { "target": "nsis", "artifactName": "RERUN-STUDIO-Setup.${ext}" },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": false,
+      "displayLanguageSelector": true,
+      "installerLanguages": ["en_US", "da_DK", "de_DE", "fr_FR", "es_ES"]
+    },
     "mac": {
-      "target": { "target": "dmg", "arch": "universal" },
-      "artifactName": "RERUN-STUDIO.${ext}",
+      "target": { "target": "dir", "arch": "universal" },
       "category": "public.app-category.music",
       "identity": "-",
       "hardenedRuntime": false,
